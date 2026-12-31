@@ -7,9 +7,13 @@
 2. Double-click **`run.bat`** (auto-starts Cloudflare Tunnel + local app).
 3. Open **http://127.0.0.1:8000**, paste a PGN, enter a song/theme, preview, and publish.
 
-## 2. 2×/Day GitHub Actions Autopilot (Set Once, Runs Forever)
-- **8:30 AM IST** (`03:00 UTC`): Sacrifices & Endgames
-- **7:30 PM IST** (`14:00 UTC`): Opening Traps & Gambits
+## 2. 5×/Day GitHub Actions Autopilot (Set Once, Runs Forever)
+- **8:30 AM IST** (`03:00 UTC`): Sacrifices
+- **11:30 AM IST** (`06:00 UTC`): Opening Traps
+- **2:30 PM IST** (`09:00 UTC`): Endgames
+- **6:00 PM IST** (`12:30 UTC`): Gambits
+- **9:30 PM IST** (`16:00 UTC`): Mixed / Live Lichess Tactical Game
+- Fits cleanly inside free quotas: YouTube (`5 × 1,650 = 8,250 / 10,000` units/day), Instagram (`5 / 25–50` posts/day), Gemini (`5` calls/day), and GitHub Actions (`~375 / 2,000` free min/month on private repos, unlimited on public).
 - Uses your 18-game curated bank (`data/game_bank.json`) with zero repeats (`data/history.json`), then automatically fetches fresh live tactical games from the **Lichess free public API** forever.
 
 ### GitHub Secrets to Add (`Settings → Secrets and variables → Actions`)

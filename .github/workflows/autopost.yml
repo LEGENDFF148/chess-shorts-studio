@@ -2,10 +2,12 @@ name: Chess Shorts & Reels Auto-Poster
 
 on:
   schedule:
-    # 8:30 AM IST = 03:00 UTC (Sacrifices & Endgames)
-    - cron: "0 3 * * *"
-    # 7:30 PM IST = 14:00 UTC (Opening Traps & Gambits)
-    - cron: "0 14 * * *"
+    # 5 videos/day across peak IST hours (fits inside YouTube 10,000/day free quota: 5 x 1,650 = 8,250)
+    - cron: "0 3 * * *"    # 8:30 AM IST  — Sacrifices
+    - cron: "0 6 * * *"    # 11:30 AM IST — Opening Traps
+    - cron: "0 9 * * *"    # 2:30 PM IST  — Endgames
+    - cron: "30 12 * * *"  # 6:00 PM IST  — Gambits
+    - cron: "0 16 * * *"   # 9:30 PM IST  — Sacrifices / Live Lichess
   workflow_dispatch:
     inputs:
       slot:
@@ -78,12 +80,22 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           SLOT="${{ github.event.inputs.slot }}"
+          CAT="${{ github.event.inputs.category }}"
           if [ -z "$SLOT" ]; then
             HOUR=$(date -u +%H)
-            if [ "$HOUR" -lt 10 ]; then SLOT="morning"; else SLOT="evening"; fi
+            if [ "$HOUR" -lt 5 ]; then
+              SLOT="morning"; CAT="sacrifice"
+            elif [ "$HOUR" -lt 8 ]; then
+              SLOT="evening"; CAT="opening_trap"
+            elif [ "$HOUR" -lt 11 ]; then
+              SLOT="morning"; CAT="endgame"
+            elif [ "$HOUR" -lt 14 ]; then
+              SLOT="evening"; CAT="gambit"
+            else
+              SLOT="morning"; CAT="any"
+            fi
           fi
           FLAGS="--slot $SLOT"
-          CAT="${{ github.event.inputs.category }}"
           if [ -n "$CAT" ] && [ "$CAT" != "any" ]; then
             FLAGS="$FLAGS --category $CAT"
           fi
