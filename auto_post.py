@@ -140,7 +140,11 @@ def main() -> None:
             )
             print(f"[IG] {uploads['instagram']}")
 
-        mark_game_posted(game.game_id)
+        yt_ok = bool(uploads.get("youtube", {}).get("ok"))
+        ig_ok = bool(uploads.get("instagram", {}).get("ok"))
+        if yt_ok or ig_ok:
+            mark_game_posted(game.game_id)
+
         yt_line = uploads.get("youtube", {}).get("url") or uploads.get("youtube", {}).get("error", "skipped")
         ig_line = uploads.get("instagram", {}).get("media_id") or uploads.get("instagram", {}).get("error", "skipped")
         send_telegram(
@@ -149,6 +153,8 @@ def main() -> None:
             f"YT: {yt_line}\n"
             f"IG: {ig_line}"
         )
+        if not (yt_ok or ig_ok):
+            raise RuntimeError(f"All uploads failed! YT={yt_line} | IG={ig_line}")
     else:
         print("[DryRun] Skipping uploads and history update.")
 

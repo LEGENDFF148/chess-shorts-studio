@@ -130,9 +130,10 @@ def upload_to_instagram_reel(
     Falls back to PUBLIC_MEDIA_BASE_URL if needed.
     """
     from dotenv import dotenv_values
+    import os
     vals = dotenv_values(BASE_DIR / ".env")
-    ig_user_id = (vals.get("IG_USER_ID") or settings.IG_USER_ID).strip()
-    token = (vals.get("IG_ACCESS_TOKEN") or settings.IG_ACCESS_TOKEN).strip()
+    ig_user_id = (os.getenv("IG_USER_ID") or vals.get("IG_USER_ID") or settings.IG_USER_ID).strip()
+    token = (os.getenv("IG_ACCESS_TOKEN") or vals.get("IG_ACCESS_TOKEN") or settings.IG_ACCESS_TOKEN).strip()
     if not (ig_user_id and token):
         return {
             "ok": False,
@@ -149,10 +150,14 @@ def upload_to_instagram_reel(
         if candidate.is_file():
             local_mp4 = candidate
 
+    temp_release_id = None
+    gh_repo = os.getenv("GITHUB_REPOSITORY", "").strip()
+    gh_token = os.getenv("GITHUB_TOKEN", "").strip()
     try:
         creation_id: Optional[str] = None
 
         # Strategy 1: Direct resumable upload straight from disk to Meta (no public tunnel required!)
+        direct_err = ""
         if local_mp4 is not None and local_mp4.is_file() and not is_ig_login:
             init_resp = requests.post(
                 f"{base}/{ig_user_id}/media",
@@ -183,19 +188,43 @@ def upload_to_instagram_reel(
                 )
                 up_data = up_resp.json() if up_resp.content else {}
                 if up_resp.status_code not in (200, 201) or (isinstance(up_data, dict) and up_data.get("success") is False):
+                    direct_err = f"rupload failed ({up_resp.status_code}): {up_data}"
                     creation_id = None  # fall back to URL method
+            else:
+                direct_err = f"init failed: {init_data}"
 
-        # Strategy 2: Public URL upload fallback (Cloudflare Tunnel)
+        # Strategy 2: Public URL upload fallback (Cloudflare Tunnel OR temp GitHub Release)
         if creation_id is None:
             media_url = video_public_url
             live_base = (vals.get("PUBLIC_MEDIA_BASE_URL") or settings.PUBLIC_MEDIA_BASE_URL).strip().rstrip("/")
             if not media_url and live_base:
                 media_url = f"{live_base}/outputs/{video_filename}"
+            if not media_url and local_mp4 is not None and local_mp4.is_file() and gh_repo and gh_token:
+                gh_headers = {"Authorization": f"Bearer {gh_token}", "Accept": "application/vnd.github+json"}
+                tag = f"tmp-chess-{int(time.time())}"
+                rel_resp = requests.post(
+                    f"https://api.github.com/repos/{gh_repo}/releases",
+                    headers=gh_headers,
+                    json={"tag_name": tag, "name": tag, "draft": False, "prerelease": True},
+                    timeout=30,
+                )
+                if rel_resp.ok:
+                    rel_data = rel_resp.json()
+                    temp_release_id = rel_data["id"]
+                    up_url = rel_data["upload_url"].split("{")[0]
+                    asset_resp = requests.post(
+                        f"{up_url}?name={local_mp4.name}",
+                        headers={"Authorization": f"Bearer {gh_token}", "Content-Type": "video/mp4"},
+                        data=local_mp4.read_bytes(),
+                        timeout=120,
+                    )
+                    if asset_resp.ok:
+                        media_url = asset_resp.json().get("browser_download_url")
             if not media_url:
                 return {
                     "ok": False,
                     "platform": "instagram",
-                    "error": "Instagram direct upload failed and PUBLIC_MEDIA_BASE_URL is not set.",
+                    "error": f"Instagram direct upload failed ({direct_err or 'no local file'}) and no public URL fallback.",
                 }
             create_resp = requests.post(
                 f"{base}/{ig_user_id}/media",
@@ -251,3 +280,13 @@ def upload_to_instagram_reel(
         }
     except Exception as exc:
         return {"ok": False, "platform": "instagram", "error": str(exc)}
+    finally:
+        if temp_release_id is not None and gh_repo and gh_token:
+            try:
+                requests.delete(
+                    f"https://api.github.com/repos/{gh_repo}/releases/{temp_release_id}",
+                    headers={"Authorization": f"Bearer {gh_token}", "Accept": "application/vnd.github+json"},
+                    timeout=20,
+                )
+            except Exception:
+                pass
