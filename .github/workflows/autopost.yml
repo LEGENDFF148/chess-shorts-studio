@@ -1,0 +1,115 @@
+name: Chess Shorts & Reels Auto-Poster
+
+on:
+  schedule:
+    # 8:30 AM IST = 03:00 UTC (Sacrifices & Endgames)
+    - cron: "0 3 * * *"
+    # 7:30 PM IST = 14:00 UTC (Opening Traps & Gambits)
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Post slot (morning=sacrifices/endgames, evening=traps/gambits)"
+        required: true
+        default: "morning"
+        type: choice
+        options:
+          - morning
+          - evening
+      category:
+        description: "Game category override"
+        required: false
+        default: "any"
+        type: choice
+        options:
+          - any
+          - sacrifice
+          - opening_trap
+          - gambit
+          - endgame
+      live:
+        description: "Prefer live Lichess tactical game"
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: "Render only (skip YT & IG upload)"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Stockfish, FFmpeg & fonts
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y stockfish ffmpeg fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Chess Auto-Poster
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          SLOT="${{ github.event.inputs.slot }}"
+          if [ -z "$SLOT" ]; then
+            HOUR=$(date -u +%H)
+            if [ "$HOUR" -lt 10 ]; then SLOT="morning"; else SLOT="evening"; fi
+          fi
+          FLAGS="--slot $SLOT"
+          CAT="${{ github.event.inputs.category }}"
+          if [ -n "$CAT" ] && [ "$CAT" != "any" ]; then
+            FLAGS="$FLAGS --category $CAT"
+          fi
+          if [ "${{ github.event.inputs.live }}" = "true" ]; then
+            FLAGS="$FLAGS --live"
+          fi
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            FLAGS="$FLAGS --dry-run"
+          fi
+          python auto_post.py $FLAGS
+
+      - name: Upload rendered Short artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-short-${{ github.run_id }}
+          path: |
+            outputs/auto_*.mp4
+            outputs/auto_*_thumb.png
+            outputs/auto_*.json
+          retention-days: 7
+
+      - name: Commit updated game history
+        if: github.event.inputs.dry_run != 'true'
+        run: |
+          git config user.name "chess-shorts-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/history.json
+          git diff --staged --quiet || (git commit -m "chore: update posted chess games history" && git push)

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chess Shorts Studio</title>
+  <style>
+    :root {
+      --bg: #090b12;
+      --panel: #111522;
+      --panel-2: #171c2d;
+      --border: #252d45;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #facc15;
+      --accent-2: #a855f7;
+      --ok: #2dd4bf;
+      --err: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #1d1333, var(--bg) 50%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .container { max-width: 1220px; margin: 0 auto; padding: 24px 20px 60px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 14px; margin-bottom: 22px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-size: 24px; color: #090b12; font-weight: 900;
+    }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -0.3px; }
+    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    }
+    .badge.ok { color: var(--ok); border-color: rgba(45,212,191,.35); background: rgba(45,212,191,.08); }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: rgba(17, 21, 34, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    }
+    .card h2 { margin: 0 0 14px; font-size: 16px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 6px; text-transform: uppercase; letter-spacing: .4px; }
+    textarea, input[type="text"], select {
+      width: 100%; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .15s;
+    }
+    textarea:focus, input[type="text"]:focus, select:focus { border-color: var(--accent); }
+    textarea.pgn { font-family: Consolas, monospace; font-size: 12.5px; min-height: 150px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .toggles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .toggle {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; color: var(--text);
+      margin: 0; text-transform: none; letter-spacing: 0;
+    }
+    .toggle input { accent-color: var(--accent); width: 15px; height: 15px; }
+    .btn {
+      width: 100%; margin-top: 16px; padding: 13px 18px;
+      border: none; border-radius: 12px; cursor: pointer;
+      font-size: 15px; font-weight: 800; letter-spacing: .2px;
+      background: linear-gradient(135deg, var(--accent), #f59e0b);
+      color: #0b0d14; transition: transform .1s, opacity .15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .btn.secondary {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      font-weight: 700; margin-top: 10px;
+    }
+    .btn.publish {
+      background: linear-gradient(135deg, #22d3ee, #a855f7); color: #fff;
+    }
+    .progress-wrap { margin-top: 14px; display: none; }
+    .progress-bar {
+      width: 100%; height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s; }
+    .progress-text { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+    .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    video, .thumb {
+      width: 100%; border-radius: 12px; border: 1px solid var(--border);
+      background: #000; aspect-ratio: 9 / 16; object-fit: cover;
+    }
+    .empty {
+      border: 1px dashed var(--border); border-radius: 12px; padding: 36px 20px;
+      text-align: center; color: var(--muted); font-size: 13.5px;
+    }
+    .seo-box {
+      margin-top: 14px; padding: 12px; background: var(--panel-2);
+      border: 1px solid var(--border); border-radius: 12px; font-size: 13px;
+    }
+    .status-msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; display: none; }
+    .status-msg.err { display: block; background: rgba(251,113,133,.12); border: 1px solid rgba(251,113,133,.4); color: var(--err); }
+    .status-msg.ok { display: block; background: rgba(45,212,191,.1); border: 1px solid rgba(45,212,191,.35); color: var(--ok); }
+    .sample-link { color: var(--accent); cursor: pointer; font-size: 12px; text-decoration: underline; float: right; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">♛</div>
+        <div>
+          <h1>Chess Shorts Studio</h1>
+          <p class="subtitle">PGN + Song → High-energy 9:16 video, thumbnail, SEO &amp; Public upload</p>
+        </div>
+      </div>
+      <div class="badges" id="statusBadges"></div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>
+          Create Short
+          <span class="sample-link" id="loadSample">Load Immortal Game sample</span>
+        </h2>
+
+        <form id="genForm">
+          <label for="pgn">Game PGN</label>
+          <textarea id="pgn" class="pgn" placeholder="Paste your chess PGN here..." required></textarea>
+
+          <div class="row">
+            <div>
+              <label for="songName">Song Name (matches music/ folder)</label>
+              <input id="songName" type="text" list="songList" placeholder="e.g. Metamorphosis" />
+              <datalist id="songList"></datalist>
+            </div>
+            <div>
+              <label for="songFile">Or Upload Audio (.mp3 / .wav)</label>
+              <input id="songFile" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac" style="margin-top:4px;font-size:12px;color:var(--muted);" />
+            </div>
+          </div>
+
+          <label for="story">Story / Theme (optional)</label>
+          <input id="story" type="text" placeholder="e.g. Villain arc comeback, cold sacrifice, genius trap..." />
+
+          <div class="row">
+            <div>
+              <label for="theme">Visual Theme</label>
+              <select id="theme">
+                <option value="auto">Auto (match song/story)</option>
+                <option value="epic">Epic Gold</option>
+                <option value="villain">Villain Crimson</option>
+                <option value="phonk">Phonk Neon Purple</option>
+                <option value="cold">Cold Ice Cyan</option>
+                <option value="brilliant">Brilliant Teal</option>
+              </select>
+            </div>
+            <div>
+              <label for="pov">Board POV</label>
+              <select id="pov">
+                <option value="auto">Winner's POV (auto)</option>
+                <option value="white">Force White POV</option>
+                <option value="black">Force Black POV</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="useStockfish" checked /> Stockfish Eval</label>
+            <label class="toggle"><input type="checkbox" id="useVoiceover" /> Free AI Voiceover (Edge-TTS)</label>
+            <label class="toggle"><input type="checkbox" id="autoYT" /> Auto-Publish YouTube (Public)</label>
+            <label class="toggle"><input type="checkbox" id="autoIG" /> Auto-Publish Instagram (Public)</label>
+          </div>
+
+          <button type="submit" class="btn" id="genBtn">⚡ Generate Animated Short &amp; Thumbnail</button>
+        </form>
+
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-text" id="progressText">Starting...</div>
+        </div>
+        <div class="status-msg" id="formMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Preview &amp; Publish</h2>
+        <div id="previewEmpty" class="empty">
+          Your rendered <strong>9:16 animated video</strong>, <strong>thumbnail</strong>, and <strong>SEO captions</strong> will appear here.
+        </div>
+
+        <div id="previewArea" style="display:none;">
+          <div class="preview-grid">
+            <div>
+              <video id="videoPreview" controls playsinline></video>
+              <a id="downloadVideo" class="btn secondary" style="display:block;text-align:center;text-decoration:none;padding:9px;font-size:13px;" download>⬇ Download MP4</a>
+            </div>
+            <div>
+              <img id="thumbPreview" class="thumb" alt="Thumbnail preview" />
+              <a id="downloadThumb" class="btn secondary" style="display:block;text-align:center;text-decoration:none;padding:9px;font-size:13px;" download>⬇ Download Thumbnail</a>
+            </div>
+          </div>
+
+          <div class="seo-box">
+            <div id="metaStats" style="font-size:12px;color:var(--ok);margin-bottom:8px;font-weight:600;"></div>
+            <label for="ytTitle" style="margin-top:4px;">YouTube SEO Title</label>
+            <input id="ytTitle" type="text" />
+            <label for="ytDesc">YouTube Description</label>
+            <textarea id="ytDesc" style="min-height:70px;font-size:12.5px;"></textarea>
+            <label for="igCap">Instagram Reels Caption</label>
+            <textarea id="igCap" style="min-height:70px;font-size:12.5px;"></textarea>
+
+            <div class="toggles" style="margin-top:12px;margin-bottom:4px;">
+              <label class="toggle"><input type="checkbox" id="pubYT" checked /> YouTube</label>
+              <label class="toggle"><input type="checkbox" id="pubIG" checked /> Instagram</label>
+            </div>
+            <button class="btn publish" id="publishBtn">🚀 Publish Public to Selected Platforms</button>
+            <div class="status-msg" id="pubMsg"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE_PGN = `[Event "London (Immortal Game)"]
+[White "Anderssen, Adolf"]
+[Black "Kieseritzky, Lionel"]
+[Date "1851.06.21"]
+[Result "1-0"]
+[Opening "King's Gambit Accepted"]
+
+1. e4 e5 2. f4 exf4 3. Bc4 Qh4+ 4. Kf1 b5 5. Bxb5 Nf6 6. Nf3 Qh6 7. d3 Nh5
+8. Nh4 Qg5 9. Nf5 c6 10. g4 Nf6 11. Rg1 cxb5 12. h4 Qg6 13. h5 Qg5 14. Qf3 Ng8
+15. Bxf4 Qf6 16. Nc3 Bc5 17. Nd5 Qxb2 18. Bd6 Bxg1 19. e5 Qxa1+ 20. Ke2 Na6
+21. Nxg7+ Kd8 22. Qf6+ Nxf6 23. Be7# 1-0`;
+
+    let currentResult = null;
+    let pollTimer = null;
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        const b = document.getElementById('statusBadges');
+        b.innerHTML = [
+          `<span class="badge ${data.stockfish_available ? 'ok' : ''}">Stockfish: ${data.stockfish_available ? 'Ready' : 'Fallback'}</span>`,
+          `<span class="badge ${data.gemini_available ? 'ok' : ''}">Gemini: ${data.gemini_available ? 'Connected' : 'Template mode'}</span>`,
+          `<span class="badge ${data.youtube_configured ? 'ok' : ''}">YouTube: ${data.youtube_configured ? 'Ready' : 'Setup .env'}</span>`,
+          `<span class="badge ${data.instagram_configured ? 'ok' : ''}">Instagram: ${data.instagram_configured ? 'Ready' : 'Setup .env'}</span>`,
+        ].join('');
+
+        const dl = document.getElementById('songList');
+        dl.innerHTML = (data.local_songs || []).map(s => `<option value="${s}"></option>`).join('');
+      } catch (e) {}
+    }
+
+    document.getElementById('loadSample').addEventListener('click', () => {
+      document.getElementById('pgn').value = SAMPLE_PGN;
+      document.getElementById('story').value = 'Immortal Queen Sacrifice';
+    });
+
+    function showMsg(el, text, isErr) {
+      el.textContent = text;
+      el.className = 'status-msg ' + (isErr ? 'err' : 'ok');
+    }
+
+    document.getElementById('genForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('genBtn');
+      const pWrap = document.getElementById('progressWrap');
+      const pFill = document.getElementById('progressFill');
+      const pText = document.getElementById('progressText');
+      const formMsg = document.getElementById('formMsg');
+
+      formMsg.className = 'status-msg';
+      btn.disabled = true;
+      pWrap.style.display = 'block';
+      pFill.style.width = '4%';
+      pText.textContent = 'Submitting job...';
+
+      const fd = new FormData();
+      fd.append('pgn', document.getElementById('pgn').value);
+      fd.append('song_name', document.getElementById('songName').value);
+      fd.append('story', document.getElementById('story').value);
+      fd.append('theme', document.getElementById('theme').value);
+      fd.append('pov_override', document.getElementById('pov').value);
+      fd.append('use_voiceover', document.getElementById('useVoiceover').checked);
+      fd.append('use_stockfish', document.getElementById('useStockfish').checked);
+      fd.append('auto_publish_yt', document.getElementById('autoYT').checked);
+      fd.append('auto_publish_ig', document.getElementById('autoIG').checked);
+      const sf = document.getElementById('songFile').files[0];
+      if (sf) fd.append('song_file', sf);
+
+      try {
+        const res = await fetch('/api/generate', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Generation failed');
+        refreshStatus();
+        pollJob(data.job_id);
+      } catch (err) {
+        btn.disabled = false;
+        showMsg(formMsg, err.message, true);
+      }
+    });
+
+    function pollJob(jobId) {
+      if (pollTimer) clearInterval(pollTimer);
+      const btn = document.getElementById('genBtn');
+      const pFill = document.getElementById('progressFill');
+      const pText = document.getElementById('progressText');
+      const formMsg = document.getElementById('formMsg');
+
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/jobs/${jobId}`);
+          const job = await res.json();
+          const pct = Math.round((job.progress || 0) * 100);
+          pFill.style.width = `${pct}%`;
+          pText.textContent = `${pct}% — ${job.step || ''}`;
+
+          if (job.status === 'done') {
+            clearInterval(pollTimer);
+            btn.disabled = false;
+            currentResult = job.result;
+            renderResult(job.result);
+            showMsg(formMsg, 'Video & thumbnail generated successfully!', false);
+          } else if (job.status === 'error') {
+            clearInterval(pollTimer);
+            btn.disabled = false;
+            showMsg(formMsg, job.error || 'Pipeline error', true);
+          }
+        } catch (err) {}
+      }, 900);
+    }
+
+    function renderResult(r) {
+      document.getElementById('previewEmpty').style.display = 'none';
+      document.getElementById('previewArea').style.display = 'block';
+      const v = document.getElementById('videoPreview');
+      v.src = r.video_url + '?t=' + Date.now();
+      const th = document.getElementById('thumbPreview');
+      th.src = r.thumbnail_url + '?t=' + Date.now();
+
+      document.getElementById('downloadVideo').href = r.video_url;
+      document.getElementById('downloadThumb').href = r.thumbnail_url;
+
+      const a = r.analysis;
+      const au = r.audio;
+      document.getElementById('metaStats').textContent =
+        `${a.winner.toUpperCase()} wins • ${a.total_plies} plies • ${a.duration_sec}s • ` +
+        `Engine: ${a.used_stockfish ? 'Stockfish' : 'Heuristic'} • ` +
+        `Audio: ${au.song_name} (${au.bpm} BPM${au.used_music ? ', drop @ ' + au.drop_time_in_song + 's' : ''})`;
+
+      document.getElementById('ytTitle').value = r.seo.yt_title || '';
+      document.getElementById('ytDesc').value = r.seo.yt_description || '';
+      document.getElementById('igCap').value = r.seo.ig_caption || '';
+
+      const pubMsg = document.getElementById('pubMsg');
+      if (r.uploads && Object.keys(r.uploads).length > 0) {
+        const lines = [];
+        for (const [k, u] of Object.entries(r.uploads)) {
+          lines.push(u.ok ? `${k.toUpperCase()}: Published! ${u.url || u.media_id || ''}` : `${k.toUpperCase()}: ${u.error}`);
+        }
+        showMsg(pubMsg, lines.join(' | '), Object.values(r.uploads).some(u => !u.ok));
+      } else {
+        pubMsg.className = 'status-msg';
+      }
+    }
+
+    document.getElementById('publishBtn').addEventListener('click', async () => {
+      if (!currentResult) return;
+      const btn = document.getElementById('publishBtn');
+      const pubMsg = document.getElementById('pubMsg');
+      const wantYT = document.getElementById('pubYT').checked;
+      const wantIG = document.getElementById('pubIG').checked;
+      if (!wantYT && !wantIG) {
+        showMsg(pubMsg, 'Select at least one platform (YouTube or Instagram).', true);
+        return;
+      }
+      btn.disabled = true;
+      showMsg(pubMsg, 'Publishing directly as Public...', false);
+
+      try {
+        const res = await fetch('/api/publish', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            job_id: currentResult.job_id,
+            video_file: currentResult.video_file,
+            thumbnail_file: currentResult.thumbnail_file,
+            yt_title: document.getElementById('ytTitle').value,
+            yt_description: document.getElementById('ytDesc').value,
+            yt_tags: currentResult.seo.yt_tags || [],
+            ig_caption: document.getElementById('igCap').value,
+            publish_youtube: wantYT,
+            publish_instagram: wantIG,
+          }),
+        });
+        const data = await res.json();
+        const lines = [];
+        let anyErr = false;
+        for (const [k, u] of Object.entries(data)) {
+          if (u.ok) {
+            lines.push(`${k.toUpperCase()}: Published! ${u.url || u.media_id || ''}`);
+          } else {
+            anyErr = true;
+            lines.push(`${k.toUpperCase()}: ${u.error}`);
+          }
+        }
+        showMsg(pubMsg, lines.join(' | '), anyErr);
+      } catch (err) {
+        showMsg(pubMsg, err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    refreshStatus();
+  </script>
+</body>
+</html>

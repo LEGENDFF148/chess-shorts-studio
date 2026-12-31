@@ -1,0 +1,164 @@
+[
+  {
+    "id": "opera_game_morphy",
+    "category": "sacrifice",
+    "title": "Morphy's Opera Game (1858)",
+    "song_vibe": "Metamorphosis Phonk",
+    "story": "Paul Morphy sacrifices everything in a 17-move opera house masterpiece",
+    "theme": "phonk",
+    "pgn": "[Event \"Paris Opera Game\"]\n[Site \"Paris FRA\"]\n[Date \"1858.11.02\"]\n[White \"Paul Morphy\"]\n[Black \"Duke Karl / Count Isouard\"]\n[Result \"1-0\"]\n[Opening \"Philidor Defense\"]\n\n1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0"
+  },
+  {
+    "id": "game_of_the_century_fischer",
+    "category": "sacrifice",
+    "title": "Game of the Century (1956)",
+    "song_vibe": "Interstellar Epic Theme",
+    "story": "13-year-old Bobby Fischer sacrifices his Queen to destroy a master",
+    "theme": "epic",
+    "pgn": "[Event \"Third Rosenwald Trophy\"]\n[Site \"New York USA\"]\n[Date \"1956.10.17\"]\n[White \"Donald Byrne\"]\n[Black \"Robert James Fischer\"]\n[Result \"0-1\"]\n[Opening \"Gruenfeld Defense\"]\n\n1. Nf3 Nf6 2. c4 g6 3. Nc3 Bg7 4. d4 O-O 5. Bf4 d5 6. Qb3 dxc4 7. Qxc4 c6 8. e4 Nbd7 9. Rd1 Nb6 10. Qc5 Bg4 11. Bg5 Na4 12. Qa3 Nxc3 13. bxc3 Nxe4 14. Bxe7 Qb6 15. Bc4 Nxc3 16. Bc5 Rfe8+ 17. Kf1 Be6 18. Bxb6 Bxc4+ 19. Kg1 Ne2+ 20. Kf1 Nxd4+ 21. Kg1 Ne2+ 22. Kf1 Nc3+ 23. Kg1 axb6 24. Qb4 Ra4 25. Qxb6 Nxd1 26. h3 Rxa2 27. Kh2 Nxf2 28. Re1 Rxe1 29. Qd8+ Bf8 30. Nxe1 Bd5 31. Nf3 Ne4 32. Qb8 b5 33. h4 h5 34. Ne5 Kg7 35. Kg1 Bc5+ 36. Kf1 Ng3+ 37. Ke1 Bb4+ 38. Kd1 Bb3+ 39. Kc1 Ne2+ 40. Kb1 Nc3+ 41. Kc1 Rc2# 0-1"
+  },
+  {
+    "id": "immortal_game_anderssen",
+    "category": "sacrifice",
+    "title": "The Immortal Game (1851)",
+    "song_vibe": "Villain Arc Dark Phonk",
+    "story": "He sacrificed both rooks, a bishop, and his queen just to mate",
+    "theme": "villain",
+    "pgn": "[Event \"London\"]\n[White \"Adolf Anderssen\"]\n[Black \"Lionel Kieseritzky\"]\n[Date \"1851.06.21\"]\n[Result \"1-0\"]\n[Opening \"King's Gambit\"]\n\n1. e4 e5 2. f4 exf4 3. Bc4 Qh4+ 4. Kf1 b5 5. Bxb5 Nf6 6. Nf3 Qh6 7. d3 Nh5 8. Nh4 Qg5 9. Nf5 c6 10. g4 Nf6 11. Rg1 cxb5 12. h4 Qg6 13. h5 Qg5 14. Qf3 Ng8 15. Bxf4 Qf6 16. Nc3 Bc5 17. Nd5 Qxb2 18. Bd6 Bxg1 19. e5 Qxa1+ 20. Ke2 Na6 21. Nxg7+ Kd8 22. Qf6+ Nxf6 23. Be7# 1-0"
+  },
+  {
+    "id": "evergreen_game_anderssen",
+    "category": "sacrifice",
+    "title": "The Evergreen Game (1852)",
+    "song_vibe": "Cold Genius Piano",
+    "story": "The ruthless queen sacrifice that became immortal forever",
+    "theme": "cold",
+    "pgn": "[Event \"Berlin\"]\n[White \"Adolf Anderssen\"]\n[Black \"Jean Dufresne\"]\n[Date \"1852\"]\n[Result \"1-0\"]\n[Opening \"Evans Gambit\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O d3 8. Qb3 Qf6 9. e5 Qg6 10. Re1 Nge7 11. Ba3 b5 12. Qxb5 Rb8 13. Qa4 Bb6 14. Nbd2 Bb7 15. Ne4 Qf5 16. Bxd3 Qh5 17. Nf6+ gxf6 18. exf6 Rg8 19. Rad1 Qxf3 20. Rxe7+ Nxe7 21. Qxd7+ Kxd7 22. Bf5+ Ke8 23. Bd7+ Kf8 24. Bxe7# 1-0"
+  },
+  {
+    "id": "kasparov_immortal_topalov",
+    "category": "sacrifice",
+    "title": "Kasparov's Immortal (1999)",
+    "song_vibe": "The Winner Takes It All",
+    "story": "Kasparov hunts the Black king all the way across the board",
+    "theme": "epic",
+    "pgn": "[Event \"Wijk aan Zee\"]\n[White \"Garry Kasparov\"]\n[Black \"Veselin Topalov\"]\n[Date \"1999.01.20\"]\n[Result \"1-0\"]\n[Opening \"Pirc Defense\"]\n\n1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 c6 6. f3 b5 7. Nge2 Nbd7 8. Bh6 Bxh6 9. Qxh6 Bb7 10. a3 e5 11. O-O-O Qe7 12. Kb1 a6 13. Nc1 O-O-O 14. Nb3 exd4 15. Rxd4 c5 16. Rd1 Nb6 17. g3 Kb8 18. Na5 Ba8 19. Bh3 d5 20. Qf4+ Ka7 21. Rhe1 d4 22. Nd5 Nbxd5 23. exd5 Qd6 24. Rxd4 cxd4 25. Re7+ Kb6 26. Qxd4+ Kxa5 27. b4+ Ka4 28. Qc3 Qxd5 29. Ra7 Bb7 30. Rxb7 Qc4 31. Qxf6 Kxa3 32. Qxa6+ Kxb4 33. c3+ Kxc3 34. Qa1+ Kd2 35. Qb2+ Kd1 36. Bf1 Rd2 37. Rd7 Rxd7 38. Bxc4 bxc4 39. Qxh8 Rd3 40. Qa8 c3 41. Qa4+ Ke1 42. f4 f5 43. Kc1 Rd2 44. Qa7 1-0"
+  },
+  {
+    "id": "legal_trap_classic",
+    "category": "opening_trap",
+    "title": "Légal's Trap — 7 Move Queen Sacrifice",
+    "song_vibe": "Drift Phonk Trap",
+    "story": "Never greedily take a free queen in the opening",
+    "theme": "phonk",
+    "pgn": "[Event \"Paris\"]\n[White \"Sire de Legal\"]\n[Black \"Saint Brie\"]\n[Date \"1750\"]\n[Result \"1-0\"]\n[Opening \"Philidor Defense\"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0"
+  },
+  {
+    "id": "fried_liver_traxler_crush",
+    "category": "opening_trap",
+    "title": "Fried Liver Attack — Pure Chaos",
+    "song_vibe": "High Energy Phonk",
+    "story": "He sacrificed his knight on f7 and the king never survived",
+    "theme": "villain",
+    "pgn": "[Event \"Fried Liver Classic\"]\n[White \"Attacker\"]\n[Black \"Defender\"]\n[Result \"1-0\"]\n[Opening \"Italian Game: Fried Liver Attack\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7 Kxf7 7. Qf3+ Ke6 8. Nc3 Ne7 9. d4 c6 10. O-O Kd7 11. dxe5 Nxc3 12. Qxc3 Ke8 13. Qf3 Nd5 14. Rd1 Be6 15. Bb3 Qb6 16. c4 Nc7 17. Be3 Qa5 18. Qe4 Be7 19. Rd6 1-0"
+  },
+  {
+    "id": "stafford_gambit_trap",
+    "category": "gambit",
+    "title": "Stafford Gambit — Deadly Oh No My Queen!",
+    "song_vibe": "Sigma Villain Beat",
+    "story": "Black baits White into taking the queen and delivers instant mate",
+    "theme": "villain",
+    "pgn": "[Event \"Stafford Gambit Trap\"]\n[White \"Greedy White\"]\n[Black \"Trap Master\"]\n[Result \"0-1\"]\n[Opening \"Stafford Gambit\"]\n\n1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 4. Nxc6 dxc6 5. d3 Bc5 6. Bg5 Nxe4 7. Bxd8 Bxf2+ 8. Ke2 Bg4# 0-1"
+  },
+  {
+    "id": "englund_gambit_trap",
+    "category": "gambit",
+    "title": "Englund Gambit — Brutal 8-Move Checkmate",
+    "song_vibe": "Dark Phonk",
+    "story": "White thought they won a free bishop — mate in 1",
+    "theme": "villain",
+    "pgn": "[Event \"Englund Gambit Trap\"]\n[White \"Unprepared\"]\n[Black \"Gambit Hunter\"]\n[Result \"0-1\"]\n[Opening \"Englund Gambit\"]\n\n1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bf4 Qb4+ 5. Bd2 Qxb2 6. Bc3 Bb4 7. Qd2 Bxc3 8. Qxc3 Qc1# 0-1"
+  },
+  {
+    "id": "blackburne_shilling_trap",
+    "category": "opening_trap",
+    "title": "Blackburne Shilling Gambit — Smothered Mate",
+    "song_vibe": "Sneaky Phonk Beat",
+    "story": "A dirty opening trick ending in a brutal smothered checkmate",
+    "theme": "phonk",
+    "pgn": "[Event \"Blackburne Shilling Trap\"]\n[White \"Greedy White\"]\n[Black \"Blackburne\"]\n[Result \"0-1\"]\n[Opening \"Italian Game: Blackburne Shilling\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# 0-1"
+  },
+  {
+    "id": "tennison_gambit_icbm",
+    "category": "gambit",
+    "title": "Tennison Gambit — Queen Trap Classic",
+    "song_vibe": "Epic Hype Drop",
+    "story": "Launching a tactical missile straight through the enemy queen",
+    "theme": "epic",
+    "pgn": "[Event \"Tennison Gambit ICBM\"]\n[White \"Tactician\"]\n[Black \"Victim\"]\n[Result \"1-0\"]\n[Opening \"Tennison Gambit\"]\n\n1. e4 d5 2. Nf3 dxe4 3. Ng5 Nf6 4. d3 exd3 5. Bxd3 h6 6. Nxf7 Kxf7 7. Bg6+ Kxg6 8. Qxd8 1-0"
+  },
+  {
+    "id": "danish_gambit_massacre",
+    "category": "gambit",
+    "title": "Danish Gambit — Two Pawns Down, Total Destruction",
+    "song_vibe": "Cold Revenge",
+    "story": "Giving up two pawns for unstoppable diagonal fury",
+    "theme": "brilliant",
+    "pgn": "[Event \"Danish Gambit Mini\"]\n[White \"Mieses\"]\n[Black \"Amateur\"]\n[Result \"1-0\"]\n[Opening \"Danish Gambit\"]\n\n1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 cxb2 5. Bxb2 d5 6. Bxd5 Nf6 7. Bxf7+ Kxf7 8. Qxd8 Bb4+ 9. Qd2 Bxd2+ 10. Nxd2 1-0"
+  },
+  {
+    "id": "carlsen_queen_sac_karjakin",
+    "category": "endgame",
+    "title": "Magnus Carlsen's World Championship Queen Sac (2016)",
+    "song_vibe": "Cold Crown Epic",
+    "story": "The coldest queen sacrifice in World Championship tiebreak history",
+    "theme": "cold",
+    "pgn": "[Event \"World Chess Championship Rapid Tiebreak\"]\n[Site \"New York USA\"]\n[Date \"2016.11.30\"]\n[White \"Magnus Carlsen\"]\n[Black \"Sergey Karjakin\"]\n[Result \"1-0\"]\n[Opening \"Sicilian Defense\"]\n\n1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. f3 e5 6. Nb3 Be7 7. c4 a5 8. Be3 a4 9. Nc1 O-O 10. Nc3 Qa5 11. Qd2 Na6 12. Be2 Nc5 13. O-O Bd7 14. Rb1 Rfc8 15. b4 axb3 16. axb3 Qd8 17. Nd3 Ne6 18. Nb4 Bc6 19. Rfd1 h5 20. Bf1 h4 21. Qf2 Nd7 22. g3 Ra3 23. Bh3 Rca8 24. Nc2 R3a6 25. Nb4 Ra5 26. Nc2 b6 27. Rd2 Qc7 28. Rbd1 Bf8 29. gxh4 Nf4 30. Bxf4 exf4 31. Bxd7 Qxd7 32. Nb4 Ra3 33. Nxc6 Qxc6 34. Nb5 Rxb3 35. Nd4 Qxc4 36. Nxb3 Qxb3 37. Qe2 Be7 38. Kg2 Qe6 39. h5 Ra5 40. Rd5 Ra2 41. R1d2 Ra1 42. Rd1 Ra2 43. R5d2 Ra5 44. Rd5 Ra3 45. R5d3 Ra7 46. Rd5 Rc7 47. Qd2 Qf6 48. Rf5 Qh4 49. Rc1 Ra7 50. Qh6# 1-0"
+  },
+  {
+    "id": "rotlewi_rubinstein_immortal",
+    "category": "sacrifice",
+    "title": "Rubinstein's Immortal (1907)",
+    "song_vibe": "Silent Genius Piano",
+    "story": "The greatest quiet attacking combination in chess history",
+    "theme": "brilliant",
+    "pgn": "[Event \"Lodz\"]\n[White \"Georg Rotlewi\"]\n[Black \"Akiba Rubinstein\"]\n[Date \"1907.12.26\"]\n[Result \"0-1\"]\n[Opening \"Tarrasch Defense\"]\n\n1. d4 d5 2. Nf3 e6 3. e3 c5 4. c4 Nc6 5. Nc3 Nf6 6. dxc5 Bxc5 7. a3 a6 8. b4 Bd6 9. Bb2 O-O 10. Qd2 Qe7 11. Bd3 dxc4 12. Bxc4 b5 13. Bd3 Rd8 14. Qe2 Bb7 15. O-O Ne5 16. Nxe5 Bxe5 17. f4 Bc7 18. e4 Rac8 19. e5 Bb6+ 20. Kh1 Ng4 21. Be4 Qh4 22. g3 Rxc3 23. gxh4 Rd2 24. Qxd2 Bxe4+ 25. Qg2 Rh3 0-1"
+  },
+  {
+    "id": "scholars_mate_counter",
+    "category": "opening_trap",
+    "title": "Crushing the Scholar's Mate Bully",
+    "song_vibe": "Sweet Revenge Phonk",
+    "story": "When they try Scholar's Mate and instantly regret it",
+    "theme": "phonk",
+    "pgn": "[Event \"Scholar's Mate Punishment\"]\n[White \"Wayward Queen\"]\n[Black \"Punisher\"]\n[Result \"0-1\"]\n[Opening \"Wayward Queen Attack\"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 g6 4. Qf3 Nf6 5. d3 Nd4 6. Qd1 d5 7. exd5 Bg4 8. f3 Bf5 9. c3 b5 10. cxd4 bxc4 11. dxe5 Nxd5 12. dxc4 Nb4 13. Qxd8+ Rxd8 14. Na3 Nd3+ 15. Kf1 Nxc1 16. Rxc1 Rd2 0-1"
+  },
+  {
+    "id": "saavedra_endgame_study",
+    "category": "endgame",
+    "title": "The Saavedra Position — Underpromotion to Rook!",
+    "song_vibe": "Pure 3000 IQ Genius",
+    "story": "Promoting to a Queen throws the win — only a ROOK wins!",
+    "theme": "brilliant",
+    "pgn": "[Event \"Saavedra Endgame Study (1895)\"]\n[White \"Georges Saavedra\"]\n[Black \"Barbier\"]\n[Date \"1895\"]\n[Result \"1-0\"]\n[SetUp \"1\"]\n[FEN \"8/8/1KP5/3r4/8/8/8/k7 w - - 0 1\"]\n\n1. c7 Rd6+ 2. Kb5 Rd5+ 3. Kb4 Rd4+ 4. Kb3 Rd3+ 5. Kc2 Rd4 6. c8=R Ra4 7. Kb3 1-0"
+  },
+  {
+    "id": "retis_endgame_magic",
+    "category": "endgame",
+    "title": "Réti's Impossible King Race (1921)",
+    "song_vibe": "Mind Bending Ambient",
+    "story": "One king chases two dreams at the exact same time",
+    "theme": "cold",
+    "pgn": "[Event \"Reti Endgame Study (1921)\"]\n[White \"Richard Reti\"]\n[Black \"Study\"]\n[Date \"1921\"]\n[Result \"1/2-1/2\"]\n[SetUp \"1\"]\n[FEN \"7K/8/k1P5/7p/8/8/8/8 w - - 0 1\"]\n\n1. Kg7 h4 2. Kf6 Kb6 3. Ke5 h3 4. Kd6 h2 5. c7 Kb7 6. Kd7 h1=Q 7. c8=Q+ 1/2-1/2"
+  },
+  {
+    "id": "anand_aronian_immortal",
+    "category": "sacrifice",
+    "title": "Anand's Immortal vs Aronian (2013)",
+    "song_vibe": "Epic Grandmaster Theme",
+    "story": "Vishy Anand calculates a devastating sacrifice at Wijk aan Zee",
+    "theme": "epic",
+    "pgn": "[Event \"Tata Steel Wijk aan Zee\"]\n[White \"Levon Aronian\"]\n[Black \"Viswanathan Anand\"]\n[Date \"2013.01.15\"]\n[Result \"0-1\"]\n[Opening \"Semi-Slav Defense\"]\n\n1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. e3 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Bd3 Bd6 9. O-O O-O 10. Qc2 Bb7 11. a3 Rc8 12. Ng5 c5 13. Nxh7 Ng4 14. f4 cxd4 15. exd4 Bc5 16. Be2 Nde5 17. Bxg4 Bxd4+ 18. Kh1 Nxg4 19. Nxf8 f5 20. Ng6 Qf6 21. h3 Qxg6 22. Qe2 Qh5 23. Qd3 Be3 0-1"
+  }
+]

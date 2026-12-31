@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+client_secret.json
+youtube_token.json
+outputs/*.mp4
+outputs/*.wav
+outputs/*.mp3
+outputs/*.png
+outputs/*.json
+!data/game_bank.json
+!data/history.json

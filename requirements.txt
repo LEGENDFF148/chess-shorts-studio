@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+pydantic
+python-chess
+pillow
+numpy
+scipy
+imageio-ffmpeg
+edge-tts
+google-genai
+requests
+google-api-python-client
+google-auth-oauthlib
+librosa
+soundfile
