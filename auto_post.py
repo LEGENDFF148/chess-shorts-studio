@@ -27,6 +27,7 @@ from app.services.pgn_analyzer import analyze_pgn
 from app.services.pgn_fetcher import mark_game_posted, pick_next_game
 from app.services.renderer import render_chess_video
 from app.services.thumbnail import generate_thumbnail
+from app.services.tts_voice import generate_voiceover
 from app.services.uploader import upload_to_instagram_reel, upload_to_youtube
 
 
@@ -68,14 +69,14 @@ def main() -> None:
         analysis,
         song_name=game.song_vibe,
         user_story=game.story,
-        include_narration=False,
+        include_narration=True,
     )
     for m in analysis.moves:
         if str(m.ply) in pack.move_captions:
             m.caption = pack.move_captions[str(m.ply)]
     print(f"[Gemini] used={pack.used_gemini} | theme={pack.theme_key} | title={pack.yt_title}")
 
-    # Pick random royalty-free track from music/ if present, else built-in dark synth beat
+    # Pick random royalty-free track from music/ if present, else built-in dramatic synth score
     local_songs = [p for p in MUSIC_DIR.iterdir() if p.is_file() and p.suffix.lower() in SUPPORTED_AUDIO_EXTS] if MUSIC_DIR.exists() else []
     chosen_song = random.choice(local_songs) if local_songs else None
 
@@ -84,12 +85,17 @@ def main() -> None:
     mp4_path = OUTPUTS_DIR / f"{stem}.mp4"
     thumb_path = OUTPUTS_DIR / f"{stem}_thumb.png"
     meta_path = OUTPUTS_DIR / f"{stem}.json"
+    vo_path = None
+    if pack.narration_script:
+        vo_path = generate_voiceover(pack.narration_script, OUTPUTS_DIR / f"{stem}_vo.mp3")
+        print(f"[TTS] generated={bool(vo_path)}")
 
     audio_plan = build_audio_mix(
         analysis=analysis,
         song_name=game.song_vibe,
         out_wav_path=wav_path,
         song_path_override=chosen_song,
+        voiceover_path=vo_path,
     )
     chosen_theme = pack.theme_key if game.theme == "auto" else game.theme
     render_chess_video(
@@ -102,6 +108,8 @@ def main() -> None:
         bpm=audio_plan.bpm,
     )
     wav_path.unlink(missing_ok=True)
+    if vo_path and vo_path.exists():
+        vo_path.unlink(missing_ok=True)
     generate_thumbnail(
         analysis=analysis,
         out_png_path=thumb_path,
