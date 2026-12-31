@@ -242,22 +242,23 @@ def build_audio_mix(
         else:
             _overlay(mix, s_move, m.start_time, sfx_volume * 0.42)
 
-    # Built-in cinematic dark synth beat bed if no MP3 file was provided
+    # Built-in dramatic cinematic dark synth track (100% copyright-free) if no MP3 was provided
     if not used_music:
         dur = analysis.target_duration
-        beat_interval = 60.0 / max(80.0, bpm)
+        beat_interval = 60.0 / max(90.0, min(135.0, bpm))
         n_total = mix.shape[0]
         t_all = np.linspace(0, dur, n_total, endpoint=False, dtype=np.float32)
 
-        # Dark moody minor chord pad (A minor / F / C / G progression every 4 beats)
+        # Epic cinematic minor chord progression (Am -> F -> Dm -> E)
         bar_len = beat_interval * 4.0
         chords = [
-            (110.0, 130.81, 164.81),  # Am
-            (87.31, 110.00, 130.81),  # F
-            (130.81, 164.81, 196.00), # C
-            (98.00, 123.47, 146.83),  # G
+            (110.00, 130.81, 164.81),  # Am
+            (87.31, 110.00, 130.81),   # F
+            (73.42, 110.00, 146.83),   # Dm
+            (82.41, 123.47, 164.81),   # Em/E tension
         ]
-        pad_gain = 0.085 if not voiceover_path else 0.04
+        pad_gain = 0.12 if not voiceover_path else 0.05
+        arp_gain = 0.095 if not voiceover_path else 0.04
         for b_idx in range(int(np.ceil(dur / bar_len))):
             s0 = int(b_idx * bar_len * SAMPLE_RATE)
             s1 = min(n_total, int((b_idx + 1) * bar_len * SAMPLE_RATE))
@@ -265,40 +266,83 @@ def build_audio_mix(
                 continue
             seg_t = t_all[s0:s1] - t_all[s0]
             f1, f2, f3 = chords[b_idx % len(chords)]
-            # Soft warm detuned pad envelope
-            env = np.minimum(1.0, seg_t / 0.25) * np.minimum(1.0, ((s1 - s0) / SAMPLE_RATE - seg_t) / 0.25)
-            pad = (
-                0.42 * np.sin(2 * np.pi * f1 * seg_t)
-                + 0.30 * np.sin(2 * np.pi * f2 * seg_t)
-                + 0.28 * np.sin(2 * np.pi * f3 * seg_t)
-                + 0.18 * np.sin(2 * np.pi * (f1 * 0.5) * seg_t)
-            ) * env * pad_gain
-            mix[s0:s1, 0] += pad
-            mix[s0:s1, 1] += pad
+            bar_dur = (s1 - s0) / SAMPLE_RATE
+            env = np.minimum(1.0, seg_t / 0.18) * np.minimum(1.0, (bar_dur - seg_t) / 0.18)
+            is_drop_bar = (b_idx * bar_len + bar_len * 0.5) >= (climax_time - 0.1)
+            # Warm detuned strings/brass-like stereo pad
+            detune = 1.004
+            pad_l = (
+                0.38 * np.sin(2 * np.pi * f1 * seg_t)
+                + 0.28 * np.sin(2 * np.pi * f2 * seg_t)
+                + 0.24 * np.sin(2 * np.pi * f3 * seg_t)
+                + 0.22 * np.sin(2 * np.pi * (f1 * 0.5) * seg_t)
+            ) * env * pad_gain * (1.28 if is_drop_bar else 0.9)
+            pad_r = (
+                0.38 * np.sin(2 * np.pi * f1 * detune * seg_t)
+                + 0.28 * np.sin(2 * np.pi * f2 * detune * seg_t)
+                + 0.24 * np.sin(2 * np.pi * f3 * detune * seg_t)
+                + 0.22 * np.sin(2 * np.pi * (f1 * 0.5) * seg_t)
+            ) * env * pad_gain * (1.28 if is_drop_bar else 0.9)
+            mix[s0:s1, 0] += pad_l
+            mix[s0:s1, 1] += pad_r
 
-        # Punchy kick + snare + hi-hat groove (intensifies after climax!)
+            # Driving eighth-note dramatic arpeggio motif
+            step_len = beat_interval * 0.5
+            arp_notes = [f1 * 2, f2 * 2, f3 * 2, f1 * 4, f3 * 2, f2 * 2, f1 * 2, f3 * 2]
+            for st_idx in range(8):
+                t_st = b_idx * bar_len + st_idx * step_len
+                if t_st >= dur - 0.15:
+                    break
+                nf = arp_notes[st_idx % len(arp_notes)]
+                t_n = np.linspace(0, step_len * 0.92, int(SAMPLE_RATE * step_len * 0.92), endpoint=False)
+                # Slightly brighter saw-like harmonic blend
+                arp = (
+                    0.65 * np.sin(2 * np.pi * nf * t_n)
+                    + 0.25 * np.sin(2 * np.pi * nf * 2 * t_n)
+                    + 0.10 * np.sin(2 * np.pi * nf * 3 * t_n)
+                ) * np.exp(-t_n * 8.5)
+                _overlay(mix, arp.astype(np.float32), t_st, arp_gain * (1.35 if t_st >= climax_time - 0.1 else 0.88))
+
+        # Tension riser sweeping upward into the decisive turning point
+        if climax_time > 1.8:
+            r_dur = min(2.4, climax_time - 0.2)
+            r_start = max(0.0, climax_time - r_dur)
+            t_r = np.linspace(0, r_dur, int(SAMPLE_RATE * r_dur), endpoint=False)
+            rng_r = np.random.default_rng(19)
+            ramp = (t_r / r_dur) ** 2.1
+            riser_tone = 0.26 * np.sin(2 * np.pi * np.cumsum(140 + 520 * ramp) / SAMPLE_RATE) * ramp
+            riser_noise = rng_r.normal(0, 0.18, len(t_r)) * ramp
+            _overlay(mix, (riser_tone + riser_noise).astype(np.float32), r_start, 0.55)
+
+        # Massive sub-bass boom drop right on the turning point
+        t_imp = np.linspace(0, 1.4, int(SAMPLE_RATE * 1.4), endpoint=False)
+        impact = 0.78 * np.sin(2 * np.pi * np.cumsum(145 * np.exp(-t_imp * 4.2) + 34) / SAMPLE_RATE) * np.exp(-t_imp * 2.4)
+        _overlay(mix, impact.astype(np.float32), climax_time, 0.72)
+
+        # Punchy cinematic percussion (kick + snare + crisp hats, intensifies after climax!)
         rng = np.random.default_rng(7)
         beat_idx = 0
         t_cur = 0.0
         while t_cur < dur - 0.3:
             is_drop = t_cur >= (climax_time - 0.05)
-            # Kick on every beat (stronger after drop)
-            t_beat = np.linspace(0, 0.19, int(SAMPLE_RATE * 0.19), endpoint=False)
-            kick = (0.42 if is_drop else 0.28) * np.sin(2 * np.pi * np.cumsum(115 * np.exp(-t_beat * 22) + 38) / SAMPLE_RATE) * np.exp(-t_beat * 15)
-            _overlay(mix, kick.astype(np.float32), t_cur, 0.72)
+            # Deep kick / timpani hit on every beat
+            t_beat = np.linspace(0, 0.22, int(SAMPLE_RATE * 0.22), endpoint=False)
+            kick = (0.48 if is_drop else 0.30) * np.sin(2 * np.pi * np.cumsum(120 * np.exp(-t_beat * 20) + 36) / SAMPLE_RATE) * np.exp(-t_beat * 14)
+            _overlay(mix, kick.astype(np.float32), t_cur, 0.75)
 
             # Snare/clap on beats 2 & 4
             if beat_idx % 2 == 1:
-                t_sn = np.linspace(0, 0.12, int(SAMPLE_RATE * 0.12), endpoint=False)
-                snare = rng.normal(0, 0.22, len(t_sn)) * np.exp(-t_sn * 38)
-                _overlay(mix, snare.astype(np.float32), t_cur, 0.60 if is_drop else 0.36)
+                t_sn = np.linspace(0, 0.14, int(SAMPLE_RATE * 0.14), endpoint=False)
+                snare = rng.normal(0, 0.24, len(t_sn)) * np.exp(-t_sn * 34)
+                _overlay(mix, snare.astype(np.float32), t_cur, 0.65 if is_drop else 0.38)
 
-            # Eighth-note crisp hi-hat tick
-            for sub in (0.0, 0.5):
+            # Double-time driving hi-hats after the turning point drop
+            subs = (0.0, 0.25, 0.5, 0.75) if is_drop else (0.0, 0.5)
+            for sub in subs:
                 ht = t_cur + sub * beat_interval
-                t_hh = np.linspace(0, 0.04, int(SAMPLE_RATE * 0.04), endpoint=False)
-                hh = rng.normal(0, 0.12, len(t_hh)) * np.exp(-t_hh * 120)
-                _overlay(mix, hh.astype(np.float32), ht, 0.40 if is_drop else 0.22)
+                t_hh = np.linspace(0, 0.035, int(SAMPLE_RATE * 0.035), endpoint=False)
+                hh = rng.normal(0, 0.13, len(t_hh)) * np.exp(-t_hh * 125)
+                _overlay(mix, hh.astype(np.float32), ht, 0.36 if is_drop else 0.22)
 
             t_cur += beat_interval
             beat_idx += 1
