@@ -1,13 +1,7 @@
 name: Chess Shorts & Reels Auto-Poster
 
 on:
-  schedule:
-    # 5 videos/day across peak IST hours (fits inside YouTube 10,000/day free quota: 5 x 1,650 = 8,250)
-    - cron: "0 3 * * *"    # 8:30 AM IST  — Sacrifices
-    - cron: "0 6 * * *"    # 11:30 AM IST — Opening Traps
-    - cron: "0 9 * * *"    # 2:30 PM IST  — Endgames
-    - cron: "30 12 * * *"  # 6:00 PM IST  — Gambits
-    - cron: "0 16 * * *"   # 9:30 PM IST  — Sacrifices / Live Lichess
+  # Triggered reliably 5x/day via cron-job.org (workflow_dispatch)
   workflow_dispatch:
     inputs:
       slot:
