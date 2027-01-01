@@ -194,8 +194,10 @@ def upload_to_instagram_reel(
                         create_data = create_resp.json()
                         if "id" in create_data:
                             creation_id = create_data["id"]
+                            print(f"[IG] Container created via GitHub Release URL: {creation_id}")
                         else:
                             direct_err = f"gh_release_url create failed: {create_data}"
+                            print(f"[IG] {direct_err}")
 
         # Strategy 2: Direct resumable upload straight from disk to Meta (local / fallback)
         if creation_id is None and local_mp4 is not None and local_mp4.is_file() and not is_ig_login:
@@ -283,7 +285,7 @@ def upload_to_instagram_reel(
         # Brief settle pause + 1 retry on Meta's transient 2207085 publish error
         time.sleep(3)
         pub_data: dict = {}
-        for _ in range(2):
+        for attempt in range(3):
             pub_resp = requests.post(
                 f"{base}/{ig_user_id}/media_publish",
                 data={
@@ -295,9 +297,10 @@ def upload_to_instagram_reel(
             pub_data = pub_resp.json()
             if "id" in pub_data:
                 break
-            time.sleep(5)
+            print(f"[IG] media_publish attempt {attempt + 1}/3 failed: {pub_data}")
+            time.sleep(6)
         if "id" not in pub_data:
-            return {"ok": False, "platform": "instagram", "error": str(pub_data)}
+            return {"ok": False, "platform": "instagram", "error": f"publish_failed: {pub_data}"}
 
         return {
             "ok": True,
