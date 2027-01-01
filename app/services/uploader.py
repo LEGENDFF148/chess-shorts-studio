@@ -155,10 +155,50 @@ def upload_to_instagram_reel(
     gh_token = os.getenv("GITHUB_TOKEN", "").strip()
     try:
         creation_id: Optional[str] = None
-
-        # Strategy 1: Direct resumable upload straight from disk to Meta (no public tunnel required!)
         direct_err = ""
-        if local_mp4 is not None and local_mp4.is_file() and not is_ig_login:
+
+        # Strategy 1 (preferred on GitHub Actions): Temp GitHub Release public HTTPS URL
+        if local_mp4 is not None and local_mp4.is_file() and gh_repo and gh_token:
+            gh_headers = {"Authorization": f"Bearer {gh_token}", "Accept": "application/vnd.github+json"}
+            tag = f"tmp-chess-{int(time.time())}"
+            rel_resp = requests.post(
+                f"https://api.github.com/repos/{gh_repo}/releases",
+                headers=gh_headers,
+                json={"tag_name": tag, "name": tag, "draft": False, "prerelease": True},
+                timeout=30,
+            )
+            if rel_resp.ok:
+                rel_data = rel_resp.json()
+                temp_release_id = rel_data["id"]
+                up_url = rel_data["upload_url"].split("{")[0]
+                asset_resp = requests.post(
+                    f"{up_url}?name={local_mp4.name}",
+                    headers={"Authorization": f"Bearer {gh_token}", "Content-Type": "video/mp4"},
+                    data=local_mp4.read_bytes(),
+                    timeout=120,
+                )
+                if asset_resp.ok:
+                    media_url = asset_resp.json().get("browser_download_url")
+                    if media_url:
+                        create_resp = requests.post(
+                            f"{base}/{ig_user_id}/media",
+                            data={
+                                "media_type": "REELS",
+                                "video_url": media_url,
+                                "caption": caption[:2200],
+                                "share_to_feed": "true",
+                                "access_token": token,
+                            },
+                            timeout=60,
+                        )
+                        create_data = create_resp.json()
+                        if "id" in create_data:
+                            creation_id = create_data["id"]
+                        else:
+                            direct_err = f"gh_release_url create failed: {create_data}"
+
+        # Strategy 2: Direct resumable upload straight from disk to Meta (local / fallback)
+        if creation_id is None and local_mp4 is not None and local_mp4.is_file() and not is_ig_login:
             init_resp = requests.post(
                 f"{base}/{ig_user_id}/media",
                 data={
@@ -193,38 +233,17 @@ def upload_to_instagram_reel(
             else:
                 direct_err = f"init failed: {init_data}"
 
-        # Strategy 2: Public URL upload fallback (Cloudflare Tunnel OR temp GitHub Release)
+        # Strategy 3: Public URL upload fallback (Cloudflare Tunnel)
         if creation_id is None:
             media_url = video_public_url
             live_base = (vals.get("PUBLIC_MEDIA_BASE_URL") or settings.PUBLIC_MEDIA_BASE_URL).strip().rstrip("/")
             if not media_url and live_base:
                 media_url = f"{live_base}/outputs/{video_filename}"
-            if not media_url and local_mp4 is not None and local_mp4.is_file() and gh_repo and gh_token:
-                gh_headers = {"Authorization": f"Bearer {gh_token}", "Accept": "application/vnd.github+json"}
-                tag = f"tmp-chess-{int(time.time())}"
-                rel_resp = requests.post(
-                    f"https://api.github.com/repos/{gh_repo}/releases",
-                    headers=gh_headers,
-                    json={"tag_name": tag, "name": tag, "draft": False, "prerelease": True},
-                    timeout=30,
-                )
-                if rel_resp.ok:
-                    rel_data = rel_resp.json()
-                    temp_release_id = rel_data["id"]
-                    up_url = rel_data["upload_url"].split("{")[0]
-                    asset_resp = requests.post(
-                        f"{up_url}?name={local_mp4.name}",
-                        headers={"Authorization": f"Bearer {gh_token}", "Content-Type": "video/mp4"},
-                        data=local_mp4.read_bytes(),
-                        timeout=120,
-                    )
-                    if asset_resp.ok:
-                        media_url = asset_resp.json().get("browser_download_url")
             if not media_url:
                 return {
                     "ok": False,
                     "platform": "instagram",
-                    "error": f"Instagram direct upload failed ({direct_err or 'no local file'}) and no public URL fallback.",
+                    "error": f"Instagram upload failed ({direct_err or 'no local file'}) and no public URL fallback.",
                 }
             create_resp = requests.post(
                 f"{base}/{ig_user_id}/media",
@@ -261,15 +280,22 @@ def upload_to_instagram_reel(
         if status_code != "FINISHED":
             return {"ok": False, "platform": "instagram", "error": f"Timed out waiting for Reel processing ({status_code})."}
 
-        pub_resp = requests.post(
-            f"{base}/{ig_user_id}/media_publish",
-            data={
-                "creation_id": creation_id,
-                "access_token": token,
-            },
-            timeout=60,
-        )
-        pub_data = pub_resp.json()
+        # Brief settle pause + 1 retry on Meta's transient 2207085 publish error
+        time.sleep(3)
+        pub_data: dict = {}
+        for _ in range(2):
+            pub_resp = requests.post(
+                f"{base}/{ig_user_id}/media_publish",
+                data={
+                    "creation_id": creation_id,
+                    "access_token": token,
+                },
+                timeout=60,
+            )
+            pub_data = pub_resp.json()
+            if "id" in pub_data:
+                break
+            time.sleep(5)
         if "id" not in pub_data:
             return {"ok": False, "platform": "instagram", "error": str(pub_data)}
 
