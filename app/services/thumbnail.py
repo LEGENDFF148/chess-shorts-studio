@@ -10,6 +10,7 @@ from app.services.pgn_analyzer import GameAnalysis
 from app.services.renderer import (
     TAG_COLORS,
     _build_piece_sprites,
+    _build_static_board_stage,
     _get_ui_font,
     _make_background,
     _square_to_xy,
@@ -31,10 +32,9 @@ def _draw_arrow(
     if length < 10:
         return
     ux, uy = dx / length, dy / length
-    # Stop slightly short for arrowhead
-    shaft_end = (end[0] - ux * 36, end[1] - uy * 36)
+    shaft_end = (end[0] - ux * 34, end[1] - uy * 34)
+    draw.line([start, shaft_end], fill=(0, 0, 0, 150), width=width + 8)
     draw.line([start, shaft_end], fill=color, width=width)
-    # Arrowhead triangle
     px, py = -uy, ux
     head = [
         end,
@@ -51,7 +51,7 @@ def generate_thumbnail(
     theme_name: str = "auto",
     song_name: str = "",
 ) -> Path:
-    """Create a bold high-contrast 1080x1920 vertical thumbnail from the peak move."""
+    """Create a bold broadcast-quality 1080x1920 vertical thumbnail from the peak move."""
     width, height = 1080, 1920
     theme = pick_theme(theme_name, song_name, hook_text)
     flip = analysis.pov_side == "black"
@@ -61,100 +61,86 @@ def generate_thumbnail(
     peak_move = next((m for m in analysis.moves if m.ply == analysis.peak_ply), analysis.moves[-1])
     board = chess.Board(peak_move.fen_after)
 
-    board_size = 944
+    board_size = 880
     sq_size = board_size // 8
     board_size = sq_size * 8
-    bx = (width - board_size) // 2
-    by = 560
+    pad = 50
+    stage = _build_static_board_stage(theme, board_size, sq_size, pad, flip)
+    sprites, shadows, _ = _build_piece_sprites(sq_size)
 
-    sprites = _build_piece_sprites(sq_size)
-
-    # Outer dramatic glow border
     draw.rounded_rectangle(
         [24, 24, width - 24, height - 24],
         radius=42,
-        outline=(*theme["accent"], 220),
-        width=10,
+        outline=(*theme["accent"], 225),
+        width=8,
     )
 
-    # Top huge hook text
-    font_huge = _get_ui_font(104, bold=True)
-    font_sub = _get_ui_font(48, bold=True)
-    if hook_text:
-        default_text = hook_text
-    elif peak_move.is_turning_point and not peak_move.is_checkmate:
-        default_text = "GAME DECIDER!"
-    elif peak_move.tag in ("brilliant", "sacrifice", "checkmate"):
-        default_text = f"{peak_move.tag.upper()}!!"
-    else:
-        default_text = "TURNING POINT"
-    text = default_text.upper()
-    lines = _wrap_text(draw, text, font_huge, width - 110)
-    ty = 150
-    for line in lines[:2]:
+    font_sm = _get_ui_font(30, bold=True)
+    op = (analysis.opening or "MASTER GAME").upper()[:26]
+    ow = draw.textlength(op, font=font_sm) + 56
+    draw.rounded_rectangle([(width - ow) / 2, 86, (width + ow) / 2, 140], radius=27, fill=(14, 18, 28, 225), outline=(*theme["accent"], 220), width=3)
+    draw.text(((width - draw.textlength(op, font=font_sm)) / 2, 96), op, font=font_sm, fill=(*theme["accent"], 255))
+
+    font_huge = _get_ui_font(102, bold=True)
+    font_sub = _get_ui_font(44, bold=True)
+    default_text = hook_text or (
+        "GAME DECIDER!" if (peak_move.is_turning_point and not peak_move.is_checkmate)
+        else f"{peak_move.tag.upper()}!!" if peak_move.tag in ("brilliant", "sacrifice", "checkmate")
+        else "TURNING POINT"
+    )
+    lines = _wrap_text(draw, default_text.upper(), font_huge, width - 110, max_lines=2)
+    ty = 180
+    for line in lines:
         tw = draw.textlength(line, font=font_huge)
         tx = (width - tw) / 2
-        draw.text((tx + 6, ty + 6), line, font=font_huge, fill=(0, 0, 0, 180))
+        draw.text((tx + 6, ty + 7), line, font=font_huge, fill=(0, 0, 0, 200))
         draw.text((tx, ty), line, font=font_huge, fill=(*theme["accent"], 255))
-        ty += 112
+        ty += 110
 
-    sub = f"{analysis.white} vs {analysis.black}"
+    sub = f"{analysis.white.split(',')[0]} vs {analysis.black.split(',')[0]}"
     sw = draw.textlength(sub, font=font_sub)
-    draw.text(((width - sw) / 2, ty + 20), sub, font=font_sub, fill=(248, 250, 252, 240))
+    draw.text(((width - sw) / 2, ty + 18), sub, font=font_sub, fill=(248, 250, 252, 245))
 
-    # Draw board
-    draw.rounded_rectangle(
-        [bx - 14, by - 14, bx + board_size + 14, by + board_size + 14],
-        radius=22,
-        fill=(0, 0, 0, 180),
-        outline=(*theme["accent"], 255),
-        width=6,
-    )
-    for r in range(8):
-        for c in range(8):
-            is_light = (r + c) % 2 == 0
-            col = theme["light_sq"] if is_light else theme["dark_sq"]
-            draw.rectangle(
-                [bx + c * sq_size, by + r * sq_size, bx + (c + 1) * sq_size, by + (r + 1) * sq_size],
-                fill=(*col, 255),
-            )
-
-    # Highlight peak move squares
+    sd = ImageDraw.Draw(stage, "RGBA")
     hi = TAG_COLORS.get(peak_move.tag, theme["accent"])
     for sq in (peak_move.from_sq, peak_move.to_sq):
-        sx, sy = _square_to_xy(sq, bx, by, sq_size, flip)
-        draw.rectangle([sx, sy, sx + sq_size, sy + sq_size], fill=(*hi, 125))
+        sx, sy = _square_to_xy(sq, pad, pad, sq_size, flip)
+        ov = Image.new("RGBA", (sq_size, sq_size), (*hi, 125))
+        stage.alpha_composite(ov, (sx, sy))
 
-    # Pieces
     for sq in chess.SQUARES:
         piece = board.piece_at(sq)
         if piece is None:
             continue
-        sx, sy = _square_to_xy(sq, bx, by, sq_size, flip)
+        sx, sy = _square_to_xy(sq, pad, pad, sq_size, flip)
         sp = sprites[(piece.piece_type, piece.color)]
-        ox = (sq_size - sp.width) // 2
-        oy = (sq_size - sp.height) // 2
-        canvas.alpha_composite(sp, (sx + ox, sy + oy))
+        sh = shadows[(piece.piece_type, piece.color)]
+        ox = sx + (sq_size - sp.width) // 2
+        oy = sy + (sq_size - sp.height) // 2
+        stage.alpha_composite(sh, (ox - 8, oy - 6))
+        stage.alpha_composite(sp, (ox, oy))
 
-    # Dramatic winning arrow
-    fx, fy = _square_to_xy(peak_move.from_sq, bx, by, sq_size, flip)
-    tx, ty2 = _square_to_xy(peak_move.to_sq, bx, by, sq_size, flip)
+    fx, fy = _square_to_xy(peak_move.from_sq, pad, pad, sq_size, flip)
+    tx2, ty2 = _square_to_xy(peak_move.to_sq, pad, pad, sq_size, flip)
     _draw_arrow(
-        draw,
+        sd,
         (fx + sq_size / 2, fy + sq_size / 2),
-        (tx + sq_size / 2, ty2 + sq_size / 2),
-        (*theme["accent"], 230),
+        (tx2 + sq_size / 2, ty2 + sq_size / 2),
+        (*theme["accent"], 235),
         width=22,
     )
 
-    # Bottom move callout pill
-    move_badge = f"MOVE {peak_move.move_number}: {peak_move.san}"
-    font_pill = _get_ui_font(62, bold=True)
-    pw = draw.textlength(move_badge, font=font_pill) + 84
+    stage_x = (width - stage.width) // 2
+    stage_y = 540
+    canvas.alpha_composite(stage, (stage_x, stage_y))
+
+    move_badge = f"MOVE {peak_move.move_number}: {peak_move.san}!!"
+    font_pill = _get_ui_font(60, bold=True)
+    pw = draw.textlength(move_badge, font=font_pill) + 92
     px = (width - pw) / 2
-    py = by + board_size + 78
-    draw.rounded_rectangle([px, py, px + pw, py + 114], radius=34, fill=(*theme["accent"], 245))
-    draw.text((px + 42, py + 18), move_badge, font=font_pill, fill=(10, 12, 20, 255))
+    py = stage_y + stage.height + 58
+    draw.rounded_rectangle([px, py, px + pw, py + 114], radius=36, fill=(*theme["accent"], 250))
+    draw.text((px + 46, py + 19), move_badge, font=font_pill, fill=(10, 12, 20, 255))
 
     out_png_path.parent.mkdir(parents=True, exist_ok=True)
     canvas.convert("RGB").save(str(out_png_path), format="PNG", optimize=True)

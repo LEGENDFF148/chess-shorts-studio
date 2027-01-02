@@ -11,3 +11,5 @@ outputs/*.png
 outputs/*.json
 !data/game_bank.json
 !data/history.json
+music/*.mp3
+!music/*_KevinMacLeod.mp3

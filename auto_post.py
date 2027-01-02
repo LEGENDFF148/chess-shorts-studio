@@ -76,9 +76,12 @@ def main() -> None:
             m.caption = pack.move_captions[str(m.ply)]
     print(f"[Gemini] used={pack.used_gemini} | theme={pack.theme_key} | title={pack.yt_title}")
 
-    # Pick random royalty-free track from music/ if present, else built-in dramatic synth score
-    local_songs = [p for p in MUSIC_DIR.iterdir() if p.is_file() and p.suffix.lower() in SUPPORTED_AUDIO_EXTS] if MUSIC_DIR.exists() else []
-    chosen_song = random.choice(local_songs) if local_songs else None
+    # Prefer copyright-free bundled tracks (*_KevinMacLeod.mp3) so YT/IG never strike audio!
+    all_songs = [p for p in MUSIC_DIR.iterdir() if p.is_file() and p.suffix.lower() in SUPPORTED_AUDIO_EXTS] if MUSIC_DIR.exists() else []
+    safe_songs = [p for p in all_songs if "kevinmacleod" in p.name.lower() or "cc0" in p.name.lower() or "royaltyfree" in p.name.lower()]
+    chosen_song = random.choice(safe_songs) if safe_songs else None
+    track_label = chosen_song.stem.replace("_KevinMacLeod", "").replace("_", " ") if chosen_song else game.song_vibe
+    print(f"[Music] chosen={chosen_song.name if chosen_song else 'built-in cinematic synth'} (safe={bool(chosen_song)})")
 
     stem = f"auto_{time.strftime('%Y%m%d_%H%M%S')}_{args.slot}"
     wav_path = OUTPUTS_DIR / f"{stem}_mix.wav"
@@ -92,7 +95,7 @@ def main() -> None:
 
     audio_plan = build_audio_mix(
         analysis=analysis,
-        song_name=game.song_vibe,
+        song_name=track_label,
         out_wav_path=wav_path,
         song_path_override=chosen_song,
         voiceover_path=vo_path,
@@ -103,7 +106,7 @@ def main() -> None:
         audio_wav_path=wav_path,
         out_mp4_path=mp4_path,
         hook_title=pack.hook_title,
-        song_label=game.song_vibe,
+        song_label=track_label,
         theme_name=chosen_theme,
         bpm=audio_plan.bpm,
     )
@@ -115,9 +118,20 @@ def main() -> None:
         out_png_path=thumb_path,
         hook_text=pack.thumbnail_text,
         theme_name=chosen_theme,
-        song_name=game.song_vibe,
+        song_name=track_label,
     )
     print(f"[Render] Saved {mp4_path.name} ({mp4_path.stat().st_size:,} bytes) & {thumb_path.name}")
+
+    # Automatic CC-BY 4.0 attribution for YouTube-safe Kevin MacLeod tracks
+    yt_desc = pack.yt_description
+    ig_cap = pack.ig_caption
+    if chosen_song and "kevinmacleod" in chosen_song.name.lower():
+        credit = (
+            f"\n\nMusic: \"{track_label}\" by Kevin MacLeod (incompetech.com) — "
+            "Licensed under Creative Commons: By Attribution 4.0 License."
+        )
+        yt_desc = (yt_desc + credit)[:4900]
+        ig_cap = (ig_cap + f"\n\n🎵 Music: {track_label} — Kevin MacLeod (CC BY 4.0)")[:2100]
 
     uploads: dict = {}
     if not args.dry_run:
@@ -125,7 +139,7 @@ def main() -> None:
             uploads["youtube"] = upload_to_youtube(
                 video_path=mp4_path,
                 title=pack.yt_title,
-                description=pack.yt_description,
+                description=yt_desc,
                 tags=pack.yt_tags,
                 thumbnail_path=thumb_path,
                 privacy_status="public",
@@ -135,8 +149,9 @@ def main() -> None:
         if not args.skip_ig:
             uploads["instagram"] = upload_to_instagram_reel(
                 video_filename=mp4_path.name,
-                caption=pack.ig_caption,
+                caption=ig_cap,
                 video_path=mp4_path,
+                thumbnail_path=thumb_path,
             )
             print(f"[IG] {uploads['instagram']}")
 
@@ -146,7 +161,7 @@ def main() -> None:
             mark_game_posted(game.game_id)
 
         yt_line = uploads.get("youtube", {}).get("url") or uploads.get("youtube", {}).get("error", "skipped")
-        ig_line = uploads.get("instagram", {}).get("media_id") or uploads.get("instagram", {}).get("error", "skipped")
+        ig_line = uploads.get("instagram", {}).get("url") or uploads.get("instagram", {}).get("media_id") or uploads.get("instagram", {}).get("error", "skipped")
         send_telegram(
             f"♟️ Chess Auto-Post ({args.slot})\n"
             f"Game: {game.title}\n"
