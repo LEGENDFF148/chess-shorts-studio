@@ -155,6 +155,21 @@ def _synth_brilliant_shimmer(sr: int = SAMPLE_RATE) -> np.ndarray:
     return sig.astype(np.float32)
 
 
+def _synth_whoosh_swipe(sr: int = SAMPLE_RATE) -> np.ndarray:
+    """Crisp chapter transition whoosh/swipe like Pranix Chess / GothamChess Shorts."""
+    t = np.linspace(0, 0.28, int(sr * 0.28), endpoint=False)
+    rng = np.random.default_rng(101)
+    noise = rng.normal(0, 0.38, len(t))
+    env = np.maximum(0.0, np.sin(np.pi * np.linspace(0, 1, len(t)))) ** 1.5
+    sweep = 0.24 * np.sin(2 * np.pi * np.cumsum(260 + 980 * (t / 0.28)) / sr) * env
+    return np.clip(noise * env * 0.42 + sweep, -1.0, 1.0).astype(np.float32)
+
+
+def _synth_tick_pop(sr: int = SAMPLE_RATE) -> np.ndarray:
+    t = np.linspace(0, 0.055, int(sr * 0.055), endpoint=False)
+    return (0.45 * np.sin(2 * np.pi * 1040 * t) * np.exp(-t * 58)).astype(np.float32)
+
+
 def _synth_checkmate_boom(sr: int = SAMPLE_RATE) -> np.ndarray:
     t = np.linspace(0, 1.15, int(sr * 1.15), endpoint=False)
     freq = 120 * np.exp(-t * 3.8) + 38
@@ -227,6 +242,20 @@ def build_audio_mix(
     s_chk = _synth_check_chime()
     s_bril = _synth_brilliant_shimmer()
     s_mate = _synth_checkmate_boom()
+    s_whoosh = _synth_whoosh_swipe()
+    s_tick = _synth_tick_pop()
+
+    # Whoosh into each turning point chapter (signature storytelling beat!)
+    for m in analysis.moves:
+        if m.is_turning_point and m.start_time > 0.4:
+            _overlay(mix, s_whoosh, max(0.0, m.start_time - 0.14), sfx_volume * 0.62)
+
+    # Subtle countdown ticks right before the decisive puzzle move
+    if peak_move.start_time > 1.8:
+        for offset in (1.15, 0.65, 0.25):
+            tt = peak_move.start_time - offset
+            if tt > 0.3:
+                _overlay(mix, s_tick, tt, sfx_volume * 0.55)
 
     for m in analysis.moves:
         if m.tag == "checkmate":

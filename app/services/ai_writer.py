@@ -107,12 +107,14 @@ def _build_local_fallback(
 
     narration_script = ""
     if include_narration:
-        intro = f"{story_hint}. " if story_hint else f"{winner_name} stepped into this game with one goal. "
+        intro = f"{story_hint}. " if story_hint else f"{winner_name} lays the bait. {loser_name} grabs it — and walks straight into a trap. "
         narration_script = (
             f"{intro}"
-            f"Against {loser_name} in the {analysis.opening}, tension built fast. "
-            f"Then came move {peak_move.move_number}, {peak_move.san} — the turning point that shattered the defense. "
-            f"{analysis.termination_note}."
+            f"Watch the turning point unfold. "
+            f"Move {peak_move.move_number}, {peak_move.san} — everything collapses for {loser_name}. "
+            f"Can you spot the killer follow-up? "
+            f"{analysis.termination_note}. "
+            f"Which move shocked you most? Follow so you never fall for a trap like this again."
         )
 
     return CreativePack(
@@ -157,9 +159,9 @@ def generate_creative_pack(
             if m.is_turning_point or m.tag in ("brilliant", "sacrifice", "blunder", "check", "checkmate")
         ][:12]
 
-        prompt = f"""You are a viral chess YouTube Shorts & Instagram Reels director and SEO strategist.
-Focus the storytelling on the DECISIVE TURNING POINTS that actually decided who won the game — not just the final checkmate.
-Given this chess game, song mood, and optional user story/theme, return ONLY valid JSON (no markdown fences).
+        prompt = f"""You are a viral chess YouTube Shorts & Instagram Reels storyteller (like Pranix Chess / GothamChess).
+Tell the game like a thrilling SHORT STORY with numbered mini-chapters, crisp 4–8 word punchy narration sentences,
+a brief "Can you find it?" puzzle beat before the big move, and a HIGH-VALUE ending that gives viewers a clear reason to follow!
 
 GAME SUMMARY:
 {analysis.summary_text}
@@ -167,20 +169,20 @@ POV Side: {analysis.pov_side}
 Key Moments JSON: {json.dumps(key_plies)}
 
 SONG NAME / VIBE: {song_name or "Dramatic chess beat"}
-USER STORY / THEME (optional): {user_story or "Winner's dramatic POV"}
+USER STORY / THEME (optional): {user_story or "Winner's dramatic trap & punishment"}
 INCLUDE VOICEOVER SCRIPT: {include_narration}
 
 Return JSON with exactly these keys:
 {{
   "theme_key": "epic" | "villain" | "cold" | "phonk" | "brilliant",
-  "hook_title": "MAX 5 WORDS uppercase hook shown above board",
-  "thumbnail_text": "MAX 3 WORDS uppercase bold CTR text",
+  "hook_title": "MAX 4 WORDS punchy story title shown at top (e.g. 'THE BAIT', 'THE FISHING POLE')",
+  "thumbnail_text": "MAX 3 WORDS bold CTR text",
   "yt_title": "SEO optimized YouTube Shorts title under 95 chars with #shorts #chess",
-  "yt_description": "Engaging SEO description with hashtags",
+  "yt_description": "Engaging SEO description with quick takeaway lesson + reason to subscribe + hashtags",
   "yt_tags": ["8 to 12 short lowercase tags"],
-  "ig_caption": "Punchy Instagram Reels caption with 6-10 hashtags",
-  "narration_script": "Dramatic 35-65 word spoken script if INCLUDE VOICEOVER SCRIPT is true, else empty string",
-  "move_captions": {{"<ply_number_as_string>": "Short 3-7 word dramatic caption"}}
+  "ig_caption": "Punchy Reels caption: 1-line hook + 1 quick chess lesson + question to comment + 'Follow to never fall for traps again!' + 6-10 hashtags",
+  "narration_script": "55-85 word thrilling story-style spoken script if INCLUDE VOICEOVER SCRIPT is true (else empty string). Use SHORT punchy beats: (1) Hook & bait, (2) Numbered turning points ('1. The runner...', '2. The greedy grab...'), (3) Puzzle tease ('Find the killer move!'), (4) Dramatic payoff ('Checkmate!'), (5) Comment question + Follow payoff ('Which move hooked you? Follow so you never fall for this trap again!').",
+  "move_captions": {{"<ply_number_as_string>": "Short chapter-style 2-5 word label (e.g. '1. The Bait', '2. Fatal Mistake', 'Find the Move!', 'Rook Sacrifice!!', 'Checkmate!')"}}
 }}"""
 
         resp = client.models.generate_content(

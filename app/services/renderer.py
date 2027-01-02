@@ -134,7 +134,7 @@ TAG_LABELS = {
     "checkmate": "#",
     "check": "!",
     "blunder": "??",
-    "capture": "★",
+    "capture": "",
 }
 
 
@@ -519,8 +519,36 @@ def _draw_bottom_broadcast_hud(
     accent = theme["accent"]
     accent2 = theme["accent2"]
 
+    # 1. Story Milestone / Chapter Progress Dots (like Pranix Chess's Hooked progress row!)
+    tp_indices = [i for i, mv in enumerate(analysis.moves) if mv.is_turning_point or mv.tag in ("brilliant", "sacrifice", "checkmate")]
+    if not tp_indices:
+        tp_indices = [len(analysis.moves) - 1]
+    tp_indices = tp_indices[:6]
+    n_milestones = len(tp_indices)
+    badge_r = 21
+    m_gap = 20
+    m_total = n_milestones * (badge_r * 2) + max(0, n_milestones - 1) * m_gap
     tick_y = 1420
-    if move_idx >= 0 and not in_hook:
+    in_outro = (not in_hook) and (not in_puzzle) and (t >= max(0.0, analysis.target_duration - 2.6))
+
+    if n_milestones >= 2 and not in_outro:
+        label_txt = "KEY MOMENTS"
+        lb_w = d.textlength(label_txt, font=font_ticker)
+        row_total = lb_w + 28 + m_total
+        rx0 = (WIDTH - row_total) / 2
+        d.text((rx0, tick_y + 13), label_txt, font=font_ticker, fill=(*accent, 230))
+        mx = rx0 + lb_w + 28
+        for mi, tp_i in enumerate(tp_indices):
+            unlocked = (not in_hook) and (move_idx >= tp_i)
+            cx_m = mx + mi * (badge_r * 2 + m_gap) + badge_r
+            cy_m = tick_y + 28
+            fill_m = (*accent, 240) if unlocked else (22, 28, 42, 215)
+            out_m = (255, 255, 255, 245) if unlocked else (255, 255, 255, 65)
+            d.ellipse([cx_m - badge_r, cy_m - badge_r, cx_m + badge_r, cy_m + badge_r], fill=fill_m, outline=out_m, width=3)
+            num_s = str(mi + 1)
+            nw = d.textlength(num_s, font=font_ticker)
+            d.text((cx_m - nw / 2, cy_m - 15), num_s, font=font_ticker, fill=(10, 12, 20, 255) if unlocked else (160, 174, 196, 220))
+    elif move_idx >= 0 and not in_hook:
         start_i = max(0, move_idx - 3)
         recent = analysis.moves[start_i : move_idx + 1]
         chip_w = 216
@@ -542,17 +570,21 @@ def _draw_bottom_broadcast_hud(
 
     card_x0, card_x1 = 56, WIDTH - 56
     card_y0, card_y1 = 1502, 1748
-    card_border = (*accent, 225) if (in_hook or in_puzzle or (active_move and (active_move.is_turning_point or active_move.tag in ("brilliant", "sacrifice", "checkmate")))) else (255, 255, 255, 65)
-    d.rounded_rectangle([card_x0, card_y0, card_x1, card_y1], radius=34, fill=(14, 18, 28, 232), outline=card_border, width=3)
+    card_border = (*accent, 235) if (in_outro or in_hook or in_puzzle or (active_move and (active_move.is_turning_point or active_move.tag in ("brilliant", "sacrifice", "checkmate")))) else (255, 255, 255, 65)
+    d.rounded_rectangle([card_x0, card_y0, card_x1, card_y1], radius=34, fill=(14, 18, 28, 236), outline=card_border, width=3)
     d.rounded_rectangle([card_x0 + 28, card_y0 + 10, card_x1 - 28, card_y0 + 20], radius=5, fill=(255, 255, 255, 18))
 
     if in_hook:
         title_txt = (hook_title or "99% MISS THIS MOVE").upper()
-        sub_txt = "WATCH FOR THE TURNING POINT"
+        sub_txt = "WATCH THE TURNING POINTS UNLOCK"
+        t_col = accent
+    elif in_outro:
+        title_txt = "FOLLOW FOR DAILY TRAPS!"
+        sub_txt = "Which move hooked you? Comment below — never blunder again!"
         t_col = accent
     elif in_puzzle:
         title_txt = "PAUSE & FIND THE MOVE!"
-        sub_txt = "Comment your answer before the timer ends"
+        sub_txt = "Comment your answer before the timer hits 0"
         t_col = (255, 255, 255)
     elif active_move:
         if active_move.tag == "checkmate":
@@ -561,7 +593,9 @@ def _draw_bottom_broadcast_hud(
             t_col = (250, 204, 21)
         elif active_move.is_turning_point or active_move.tag in ("brilliant", "sacrifice"):
             title_txt = (active_move.caption or active_move.turning_point_reason or f"BRILLIANT {active_move.san}!!").upper()
-            sub_txt = active_move.turning_point_reason or f"Move {active_move.move_number}: {active_move.san}"
+            ev_s = _format_eval(active_move.eval_cp, active_move.mate_in)
+            default_sub = f"Move {active_move.move_number}: {active_move.san}  •  Eval {ev_s}"
+            sub_txt = active_move.turning_point_reason if (active_move.turning_point_reason and active_move.turning_point_reason.upper() != title_txt) else default_sub
             t_col = accent
         elif active_move.tag == "blunder":
             title_txt = (active_move.caption or f"FATAL BLUNDER: {active_move.san}").upper()
